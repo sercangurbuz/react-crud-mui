@@ -34,6 +34,10 @@ function MailFormat({
     );
   }
 
+  if (!email) {
+    return null;
+  }
+
   return (
     <Box {...rest}>
       <FlexBox gap={0.8} alignItems="center">

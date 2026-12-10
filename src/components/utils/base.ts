@@ -2,8 +2,10 @@ import type { Theme } from '@mui/material/styles';
 
 export type ServerError = {
   message?: string;
+  title?: string;
   _error?: string;
   statusCode?: string;
+  code?: string;
   errors?: { message: string; property?: string }[];
   _metadata?: Record<string, unknown>;
   [key: string]: unknown;
