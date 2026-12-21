@@ -2,6 +2,10 @@ import { alpha } from '@mui/material/styles';
 
 // ==============================================================
 declare module '@mui/material/styles' {
+  interface TypeBackground {
+    header: string;
+  }
+
   interface PaletteColor {
     25: string;
     50: string;

@@ -3,11 +3,13 @@ import { FieldValues, get, Path } from 'react-hook-form';
 import { Link } from 'react-router-dom';
 
 import Add from '@mui/icons-material/Add';
+import AccountTreeOutlined from '@mui/icons-material/AccountTreeOutlined';
 import KeyboardArrowDown from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
 import Backdrop from '@mui/material/Backdrop';
 import Checkbox from '@mui/material/Checkbox';
 import CircularProgress from '@mui/material/CircularProgress';
+import IconButton from '@mui/material/IconButton';
 import Radio from '@mui/material/Radio';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
@@ -24,6 +26,7 @@ import {
   flexRender,
   getCoreRowModel,
   getExpandedRowModel,
+  getGroupedRowModel,
   Header,
   useReactTable,
   type Cell,
@@ -166,6 +169,7 @@ function Table<TData extends FieldValues>({
   data,
   delayOptions,
   descriptionField,
+  enableGrouping,
   emptyText,
   enablePagination,
   enableRowClickSelect,
@@ -325,6 +329,7 @@ function Table<TData extends FieldValues>({
   const table = useReactTable<TData>({
     ...tableProps,
     columns: cols,
+    ...(enableGrouping !== undefined ? { enableGrouping } : undefined),
     state: {
       ...state,
       columnVisibility,
@@ -349,6 +354,15 @@ function Table<TData extends FieldValues>({
     ...(enableNestedComponent || onSubTreeRows
       ? {
           getExpandedRowModel: getExpandedRowModel(),
+        }
+      : enableGrouping
+        ? {
+            getExpandedRowModel: tableProps.getExpandedRowModel ?? getExpandedRowModel(),
+          }
+      : undefined),
+    ...(enableGrouping
+      ? {
+          getGroupedRowModel: tableProps.getGroupedRowModel ?? getGroupedRowModel(),
         }
       : undefined),
     // Row nested component
@@ -455,12 +469,36 @@ function Table<TData extends FieldValues>({
     const sortToggleHandler = header.column.getToggleSortingHandler();
     const isSortingActive = !!sortDirection;
     const exHeadCellProps = onHeadCellProps?.(header, table);
+    const canGroup = enableGrouping && header.column.getCanGroup();
+    const isGrouped = header.column.getIsGrouped();
+    const columnTitle =
+      header.column.title ??
+      (typeof header.column.columnDef.header === 'string'
+        ? header.column.columnDef.header
+        : header.column.id);
+    const headerContent = isSortingEnabled ? (
+      <TableSortLabel
+        active={isSortingActive}
+        onClick={sortToggleHandler}
+        direction={sortDirection === false ? undefined : sortDirection}
+        sx={{
+          '&.Mui-active, &.MuiTableSortLabel-root >.MuiTableSortLabel-icon': {
+            color: isSortingActive ? 'primary.main' : undefined,
+          },
+        }}
+      >
+        {cellNode}
+      </TableSortLabel>
+    ) : (
+      cellNode
+    );
 
     return (
       <HeadTableCell
         key={header.id}
         size={size}
         colSpan={header.colSpan}
+        pinned={!!pinningStyles && !!header.column.getIsPinned()}
         style={{ ...pinningStyles }}
         {...exHeadCellProps}
         sx={{
@@ -468,6 +506,10 @@ function Table<TData extends FieldValues>({
           backgroundColor: isSortingActive
             ? alpha(theme.palette.primary.main, 0.1)
             : 'background.header',
+          '--table-cell-background': isSortingActive
+            ? alpha(theme.palette.primary.main, 0.1)
+            : 'transparent',
+          '--table-row-background': theme.palette.background.header,
           ...(header.getSize() === Number.MAX_SAFE_INTEGER || !isLeafHeader
             ? { width: 'auto' }
             : {
@@ -477,21 +519,26 @@ function Table<TData extends FieldValues>({
           ...exHeadCellProps?.sx,
         }}
       >
-        {isSortingEnabled ? (
-          <TableSortLabel
-            active={isSortingActive}
-            onClick={sortToggleHandler}
-            direction={sortDirection === false ? undefined : sortDirection}
-            sx={{
-              '&.Mui-active, &.MuiTableSortLabel-root >.MuiTableSortLabel-icon': {
-                color: isSortingActive ? 'primary.main' : undefined,
-              },
-            }}
-          >
-            {cellNode}
-          </TableSortLabel>
+        {canGroup ? (
+          <FlexBetween gap={1} sx={{ width: '100%' }}>
+            {headerContent}
+            <IconButton
+              size="small"
+              title={t(isGrouped ? 'table.grouping.remove' : 'table.grouping.add', {
+                column: columnTitle,
+              })}
+              aria-label={t(isGrouped ? 'table.grouping.remove' : 'table.grouping.add', {
+                column: columnTitle,
+              })}
+              aria-pressed={isGrouped}
+              onClick={() => header.column.toggleGrouping()}
+              sx={{ color: isGrouped ? 'primary.main' : 'text.secondary', flexShrink: 0 }}
+            >
+              <AccountTreeOutlined fontSize="small" />
+            </IconButton>
+          </FlexBetween>
         ) : (
-          cellNode
+          headerContent
         )}
       </HeadTableCell>
     );
@@ -535,11 +582,43 @@ function Table<TData extends FieldValues>({
   const renderCell = (cell: Cell<TData, unknown>) => {
     let cellNode = flexRender(cell.column.columnDef.cell, cell.getContext());
     const isStandartCol = isStandartColumn(cell.column.id);
-    const isIndentedCol = cell.row.depth > 0 && cell.column.getIndex() === 1;
+    const isIndentedCol =
+      cell.row.depth > 0 && cell.column.getIndex() === 1 && !cell.row.getIsGrouped();
     const isSortingActive = cell.column.getCanSort() && !!cell.column.getIsSorted();
     const pinningStyles = table.options.enableColumnPinning ? getPinningStyles(cell.column) : null;
     const isEllipsis = (cell.column.columnDef as CoreColumn<TData>).ellipsis;
     const exCellProps = onCellProps?.(cell, table);
+
+    if (cell.getIsGrouped()) {
+      cellNode = (
+        <FlexBox alignItems="center" gap={1}>
+          <ExpandMore
+            size="small"
+            expand={cell.row.getIsExpanded()}
+            aria-label={t(
+              cell.row.getIsExpanded() ? 'table.grouping.collapse' : 'table.grouping.expand',
+            )}
+            onClick={cell.row.getToggleExpandedHandler()}
+            sx={{ p: 0.25 }}
+          >
+            {cell.row.getIsExpanded() ? (
+              <KeyboardArrowDown color="primary" />
+            ) : (
+              <KeyboardArrowRight sx={{ color: 'grey.500' }} />
+            )}
+          </ExpandMore>
+          {cellNode}
+          <Small color="text.secondary">({cell.row.getLeafRows().length})</Small>
+        </FlexBox>
+      );
+    } else if (cell.getIsPlaceholder()) {
+      cellNode = null;
+    } else if (cell.getIsAggregated()) {
+      cellNode = flexRender(
+        cell.column.columnDef.aggregatedCell ?? cell.column.columnDef.cell,
+        cell.getContext(),
+      );
+    }
 
     if ((cell.column.columnDef as CoreColumn<TData>).link) {
       const uri = (cell.column.columnDef as CoreColumn<TData>).link!(cell.row);
@@ -562,6 +641,7 @@ function Table<TData extends FieldValues>({
         key={cell.id}
         title={cell.column.title || (isEllipsis ? cell.getValue<string>() : undefined)}
         size={isStandartCol ? 'small' : size}
+        pinned={!!pinningStyles && !!cell.column.getIsPinned()}
         style={{ ...pinningStyles }}
         ellipsis={isEllipsis}
         {...exCellProps}
@@ -571,6 +651,9 @@ function Table<TData extends FieldValues>({
               ? alpha(theme.palette.primary.main, 0.04)
               : alpha(theme.palette.primary.main, 0.07)
             : undefined,
+          '--table-cell-background': isSortingActive
+            ? alpha(theme.palette.primary.main, isDark(theme) ? 0.04 : 0.07)
+            : 'transparent',
           ...(cell.column.getSize() === Number.MAX_SAFE_INTEGER
             ? { width: 'auto' }
             : {
@@ -679,6 +762,7 @@ function Table<TData extends FieldValues>({
       const isSelected = row.getIsSelected();
       const isHighlighted = highlightedRowIndex === row.index;
       const exRowProps = onRowProps?.(row, table);
+      const isGroupedRow = row.getIsGrouped();
 
       return (
         <Fragment key={row.id}>
@@ -688,6 +772,8 @@ function Table<TData extends FieldValues>({
             bgColor={
               isSelected || isHighlighted
                 ? `${alpha(theme.palette.primary.main, 0.3)} !important`
+                : isGroupedRow
+                  ? alpha(theme.palette.primary.main, 0.06)
                 : alternateColor && row.index % 2
                   ? theme.palette.action.hover
                   : undefined
@@ -698,6 +784,13 @@ function Table<TData extends FieldValues>({
             {...exRowProps}
             sx={
               {
+                ...(isGroupedRow
+                  ? {
+                      '& .MuiTableCell-root': {
+                        fontWeight: 600,
+                      },
+                    }
+                  : undefined),
                 ...rowSx,
                 ...exRowProps?.sx,
                 cursor: onRowClick || enableRowClickSelect ? 'pointer' : 'default',

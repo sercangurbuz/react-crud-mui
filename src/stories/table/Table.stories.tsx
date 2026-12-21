@@ -10,7 +10,12 @@ import { Button } from '@mui/material';
 import Card from '@mui/material/Card';
 import { alpha } from '@mui/material/styles';
 import { Meta, StoryObj } from '@storybook/react';
-import { getSortedRowModel, RowSelectionState, SortingState } from '@tanstack/react-table';
+import {
+  getSortedRowModel,
+  GroupingState,
+  RowSelectionState,
+  SortingState,
+} from '@tanstack/react-table';
 
 import { FlexBox, FlexRowAlign } from '../../components/flexbox';
 import User from '../../components/icons/User';
@@ -386,6 +391,24 @@ export const WithLink: TableStory = {
   },
 };
 
+export const WithGroup: TableStory = {
+  args: {
+    enableGrouping: true,
+    columns: [
+      ...columns,
+      {
+        id: 'position',
+        header: 'Position',
+        accessorFn: (row) => row.position?.title,
+      },
+    ],
+  },
+  render(args) {
+    const [grouping, setGrouping] = useState<GroupingState>(['position']);
+    return <Table {...args} state={{ grouping }} onGroupingChange={setGrouping} />;
+  },
+};
+
 export const WithNestedTable: TableStory = {
   args: {
     enableNestedComponent: (row) =>
@@ -444,6 +467,14 @@ export const HighlightedRow: TableStory = {
 };
 
 export const Pinning: TableStory = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Pinned columns stay opaque during horizontal scrolling, including sorted, hovered, and selected cells.',
+      },
+    },
+  },
   args: {
     size: 'small',
     columns: columns.map((item) => ({ ...item, size: 300 })),

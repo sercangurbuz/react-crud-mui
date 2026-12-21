@@ -30,6 +30,7 @@ export const BodyTableRow = styled(TableRow, {
     },
   }),
   backgroundColor: bgColor,
+  '--table-row-background': bgColor ?? 'transparent',
   '& .MuiTableCell-root': {
     borderBottom: bordered ? undefined : 'none',
   },
@@ -52,8 +53,10 @@ export const BodyTableRow = styled(TableRow, {
   },
   '&:hover:not(.description-row),&:hover+tr.description-row': {
     backgroundColor: alpha(theme.palette.primary.main, 0.1),
+    '--table-row-background': alpha(theme.palette.primary.main, 0.1),
   },
   '&:focus:not(.description-row),&:focus+tr.description-row': {
     backgroundColor: alpha(theme.palette.primary.main, 0.2),
+    '--table-row-background': alpha(theme.palette.primary.main, 0.2),
   },
 }));
