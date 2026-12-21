@@ -148,6 +148,7 @@ export interface TableProps<TData extends FieldValues>
   showEmptyText?: boolean;
   showHeader?: boolean;
   showFooter?: boolean;
+  showGroupingButtons?: boolean;
   paginationProps?: Partial<TablePaginationProps> & { extraContent?: ReactNode };
   headerSx?: TableRowProps['sx'];
   rowSx?: TableRowProps['sx'];
@@ -197,6 +198,7 @@ function Table<TData extends FieldValues>({
   showEmptyText = true,
   showHeader = true,
   showFooter,
+  showGroupingButtons = true,
   stickyHeader = true,
   scrollProps,
   showEmptyImage,
@@ -519,7 +521,7 @@ function Table<TData extends FieldValues>({
           ...exHeadCellProps?.sx,
         }}
       >
-        {canGroup ? (
+        {canGroup && showGroupingButtons ? (
           <FlexBetween gap={1} sx={{ width: '100%' }}>
             {headerContent}
             <IconButton

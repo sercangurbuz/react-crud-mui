@@ -41,7 +41,33 @@ function GroupableTable() {
   );
 }
 
+function GroupedTableWithoutButtons() {
+  const grouping: GroupingState = ['category'];
+
+  return (
+    <Table
+      columns={columns}
+      data={data}
+      enableGrouping
+      showGroupingButtons={false}
+      state={{ grouping }}
+    />
+  );
+}
+
 describe('Table grouping', () => {
+  test('hides grouping buttons without disabling active grouping', async () => {
+    await renderWithAct(<GroupedTableWithoutButtons />);
+
+    expect(
+      screen.queryByRole('button', {
+        name: /remove grouping by category|category gruplamasını kaldır/i,
+      }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Fruit')).toBeInTheDocument();
+    expect(screen.queryByText('Apple')).not.toBeInTheDocument();
+  });
+
   test('groups by a column and expands grouped rows', async () => {
     await renderWithAct(<GroupableTable />);
 

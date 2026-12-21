@@ -85,3 +85,21 @@ export const WithUniqueFields: Story = {
     ],
   },
 };
+
+export const WithGroups: Story = {
+  ...Simple,
+  args: {
+    enableGrouping: true,
+    state: {
+      grouping: ['position'],
+    },
+    columns: [
+      ...meta.args!.columns!,
+      {
+        id: 'position',
+        header: 'Position',
+        accessorFn: (row) => row.position?.title,
+      },
+    ],
+  },
+};

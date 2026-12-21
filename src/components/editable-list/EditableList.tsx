@@ -331,11 +331,12 @@ function EditableList<
         enableSorting
         state={{
           sorting,
+          ...(tableProps?.state ?? {}),
         }}
         onSortingChange={setSorting}
         getSortedRowModel={getSortedRowModel()}
         onRowClick={(_e, row) => {
-          if (!enableRowClickToDetails || disabled) {
+          if (row.getIsGrouped() || !enableRowClickToDetails || disabled) {
             return;
           }
 
