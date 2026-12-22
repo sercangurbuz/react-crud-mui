@@ -33,7 +33,7 @@ export type ValidationOptions<TFieldValues extends FieldValues = FieldValues> = 
 
 export interface UseFormOptions<TFieldValues extends FieldValues>
   extends UseFormProps<TFieldValues> {
-  schema?: z.ZodType<Partial<TFieldValues>>;
+  schema?: z.ZodType<TFieldValues, TFieldValues>;
 }
 
 export interface UseFormReturn<

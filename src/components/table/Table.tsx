@@ -216,7 +216,7 @@ function Table<TData extends FieldValues>({
   const bodyRef = useRef(null);
   const firstLoadRef = useRef<boolean>(true);
   const defaultData = useMemo(() => [], []);
-  const extractRowId = useCallback((row: TData) => get(row, rowIdField), [rowIdField]);
+  const extractRowId = useCallback((row: TData) => get<TData, string>(row, rowIdField), [rowIdField]);
   const theme = useTheme();
   const { isLoading: isDebouncedLoading, state: loadingState } = useSpinDelay(
     !!loading,

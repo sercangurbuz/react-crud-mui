@@ -18,7 +18,7 @@ import useForm, { ValidationOptions } from '../../form/hooks/useForm';
 import useRegisterForm from '../../form/hooks/useRegisterForm';
 
 interface DetailPageStepContentProps<TModel extends FieldValues> {
-  schema?: z.ZodType<TModel>;
+  schema?: z.ZodType<TModel, TModel>;
   defaultValues?: DefaultValues<TModel>;
   name: Path<TModel>;
   validationOptions?: ValidationOptions;

@@ -25,7 +25,7 @@ export type DefaultData<TModel extends FieldValues = FieldValues> =
 export interface DetailPageFormProps<TModel extends FieldValues>
   extends Omit<DetailPageDataProps<TModel>, 'form'> {
   form?: UseFormReturn<TModel>;
-  schema?: z.ZodType<TModel>;
+  schema?: z.ZodType<TModel, TModel>;
   validationOptions?: ValidationOptions<TModel>;
   defaultValues?: DefaultData<TModel>;
   formProps?: Partial<UseFormProps<TModel>>;

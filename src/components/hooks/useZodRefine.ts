@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import hash from 'object-hash';
-import { RefinementCtx, util, z, ZodIssueBase, ZodObject, ZodRawShape, ZodTypeAny } from 'zod';
+import { RefinementCtx, util, z, ZodObject, ZodRawShape, ZodTypeAny } from 'zod';
 
 import { isPromise } from '../misc/isPromise';
 import nullable from '../misc/nullableSchema';
@@ -12,8 +12,8 @@ export interface UseZodRefineOptions<T extends ZodRawShape> {
 }
 
 export type ZodRefineOptions<T extends ZodRawShape> = {
-  path?: ZodIssueBase['path'];
-  message?: ZodIssueBase['message'] | ((arg: z.output<ZodObject<T>>) => ZodIssueBase['message']);
+  path?: z.ZodIssue['path'];
+  message?: z.ZodIssue['message'] | ((arg: z.output<ZodObject<T>>) => z.ZodIssue['message']);
 };
 
 export interface ZodRefine<
@@ -69,7 +69,7 @@ function useZodRefine<T extends ZodRawShape>({
             payloadHash = hashKey;
           }
 
-          const result = refine(payload);
+          const result = refine(payload as Parameters<ZodRefine<T, Mask>>[0]);
 
           if (enableMemoizedRefine) {
             prevResult = isPromise(result) ? await result : result;
@@ -78,13 +78,13 @@ function useZodRefine<T extends ZodRawShape>({
           return result;
         },
 
-        (output) => ({
-          message:
+        {
+          error: (issue) =>
             typeof options?.message === 'function'
-              ? options.message(output as z.output<ZodObject<T>>)
+              ? options.message(issue.input as z.output<ZodObject<T>>)
               : options?.message,
           path: options?.path,
-        }),
+        },
       );
 
       setSchema((s) => z.intersection(s, currentSchema));
@@ -105,8 +105,8 @@ function useZodRefine<T extends ZodRawShape>({
       superRefine: ZodSuperRefine<T, Mask>,
     ) => {
       const nullableSchema = nullable(schema.pick(mask));
-      const currentSchema = nullableSchema.superRefine(
-        superRefine as unknown as Parameters<(typeof nullableSchema)['refine']>[0],
+      const currentSchema = nullableSchema.superRefine((payload, ctx) =>
+        superRefine(payload as Parameters<ZodSuperRefine<T, Mask>>[0], ctx),
       );
 
       setSchema((s) => z.intersection(s, currentSchema));

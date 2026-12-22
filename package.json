@@ -1,7 +1,7 @@
 {
   "name": "react-crud-mui",
   "private": false,
-  "version": "0.3.25",
+  "version": "0.3.26",
   "type": "module",
   "main": "./dist/coreui.js",
   "module": "./dist/coreui.js",
@@ -26,7 +26,7 @@
   "dependencies": {
     "@emotion/react": "11.13.3",
     "@emotion/styled": "11.13.0",
-    "@hookform/resolvers": "3.3.2",
+    "@hookform/resolvers": "^5.2.2",
     "@mui/icons-material": "6.2.0",
     "@mui/lab": "6.0.0-beta.19",
     "@mui/material": "6.2.0",
@@ -53,7 +53,7 @@
     "react": "^18",
     "react-dom": "^18",
     "react-draggable": "^4.5.0",
-    "react-hook-form": "^7.54.2",
+    "react-hook-form": "^7.55.0",
     "react-hot-toast": "^2.4.1",
     "react-hotkeys-hook": "^4.5.1",
     "react-i18next": "^15.0.2",
@@ -63,8 +63,8 @@
     "react-router-dom": "^6.26.2",
     "simplebar-react": "3.2.6",
     "xlsx-js-style": "^1.2.0",
-    "zod": "^3.23.8",
-    "zod-i18n-map": "^2.27.0"
+    "zod": "^4.0.0",
+    "zod-i18n-map": "^3.0.1"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^1.9.0",

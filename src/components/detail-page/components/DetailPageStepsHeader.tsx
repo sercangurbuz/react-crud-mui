@@ -25,7 +25,7 @@ export type StepPane<
 > = Omit<StepProps & StepLabelProps, 'children' | 'key'> & {
   name?: TFieldStepName;
   key: React.Key;
-  schema?: z.ZodType<PathValue<TModel, TFieldStepName>>;
+  schema?: z.ZodType<PathValue<TModel, TFieldStepName>, PathValue<TModel, TFieldStepName>>;
   defaultValues?: DefaultValues<PathValue<TModel, TFieldStepName>>;
   label: ReactNode;
   children: ReactNode;

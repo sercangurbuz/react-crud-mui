@@ -24,7 +24,7 @@ export interface ListPageFormProps<
   TFilter extends FieldValues = FieldValues,
 > extends Omit<ListPageFilterProps<TModel, TFilter>, 'form'> {
   form?: UseFormReturn<TFilter>;
-  schema?: z.ZodType<TFilter>;
+  schema?: z.ZodType<TFilter, TFilter>;
   /**
    * External filter criteries
    */
