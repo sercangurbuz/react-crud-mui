@@ -1,8 +1,34 @@
 {
   "name": "react-crud-mui",
   "private": false,
-  "version": "0.3.26",
+  "version": "0.3.27",
+  "description": "Reusable React and Material UI components for building CRUD interfaces",
+  "author": {
+    "name": "Sercan Gurbuz",
+    "email": "sercangurbuz@msn.com",
+    "url": "https://github.com/sercangurbuz"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sercangurbuz/react-crud-mui.git"
+  },
+  "homepage": "https://sercangurbuz.github.io/react-crud-mui/",
+  "bugs": {
+    "url": "https://github.com/sercangurbuz/react-crud-mui/issues"
+  },
+  "keywords": [
+    "react",
+    "mui",
+    "material-ui",
+    "crud",
+    "forms",
+    "tables",
+    "components"
+  ],
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "main": "./dist/coreui.js",
   "module": "./dist/coreui.js",
   "types": "./dist/index.d.ts",
