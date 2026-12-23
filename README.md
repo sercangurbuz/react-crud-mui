@@ -1,5 +1,8 @@
 # react-crud-mui
 
+[Storybook](https://sercangurbuz.github.io/react-crud-mui) | [Demo - StackBlitz](https://stackblitz.com/edit/react-crud-mui?file=README.md)
+
+
 A React component library for building CRUD interfaces with Material UI.
 
 It includes list and detail pages, tables, forms, validation, dialogs, side panels,
@@ -108,3 +111,8 @@ npm run build-storybook
 
 The library is emitted to `dist/` as `dist/coreui.js` with generated type
 declarations.
+
+## Live demos
+
+- [Storybook](https://sercangurbuz.github.io/react-crud-mui)
+- [react-crud-mui demo - StackBlitz](https://stackblitz.com/edit/react-crud-mui?file=README.md)
