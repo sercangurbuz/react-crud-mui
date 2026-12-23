@@ -1,7 +1,7 @@
 {
   "name": "react-crud-mui",
   "private": false,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Reusable React and Material UI components for building CRUD interfaces",
   "author": {
     "name": "Sercan Gurbuz",
@@ -33,7 +33,8 @@
   "module": "./dist/coreui.js",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    ".github"
   ],
   "scripts": {
     "dev": "vite",
