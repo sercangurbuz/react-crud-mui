@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
-import { Props } from 'react-input-mask';
+import { FactoryOpts } from 'imask';
 
 interface UseCreateMaskOptions {
   maskRepeat?: number;
-  mask?: Props['mask'];
+  mask: FactoryOpts['mask'];
 }
 
-function useCreateMask({ maskRepeat, mask = '*' }: UseCreateMaskOptions) {
+function useCreateMask({ maskRepeat, mask }: UseCreateMaskOptions) {
   const maskResult = useMemo(() => {
     if (!maskRepeat || maskRepeat === 1) {
       return mask;

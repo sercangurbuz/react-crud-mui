@@ -50,6 +50,13 @@ Fields must be rendered inside a package or React Hook Form `FormProvider`. Each
 <Field.Switch name="isActive" label="Active" />
 ```
 
+`Field.MaskedInput` uses IMask pattern syntax (for example, `0` is a digit).
+Its `onChange` receives the masked and unmasked strings. The form stores the
+masked string by default; `storeValue` can select `unmasked` or `stripped`.
+Validate the selected stored value in the schema. Use `lazy` to hide unfilled
+positions. Masks and event-based callbacks from the former `react-input-mask`
+implementation must be migrated.
+
 For a custom control, use the form-bound `Field` render prop:
 
 ```tsx

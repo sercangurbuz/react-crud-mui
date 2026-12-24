@@ -50,6 +50,70 @@ import {
 } from 'react-crud-mui';
 ```
 
+## ListPage and DetailPage pseudo usage
+
+Use `ListPage` for server or client-side collection views. Supply the records,
+total count, columns, filters, and data-loading callback:
+
+```tsx
+<ListPage<User, UserFilter>
+  title="Users"
+  columns={userColumns}
+  data={users}
+  dataCount={totalUsers}
+  filterContent={<UserFilters />}
+  onNeedData={(filter, meta) => {
+    // Call the application API, then update `users` and `totalUsers`.
+  }}
+  onExcelExport={exportUsers}
+/>
+```
+
+Use `DetailPage` for create, copy, fetch/edit, and view workflows. Add a Zod
+schema and render package form fields inside the page:
+
+```tsx
+<DetailPage<User>
+  title="User"
+  reason="create" // create | fetch | copy | view
+  schema={userSchema}
+  defaultValues={{ name: '', email: '' }}
+  data={selectedUser}
+  onSave={saveUser}
+  onDelete={deleteUser}
+>
+  <Field.Input name="name" label="Name" />
+  <Field.Input name="email" label="Email" />
+</DetailPage>
+```
+
+The list and detail pages can be combined. `onDetailPage` opens a detail form
+for list commands and row actions:
+
+```tsx
+<ListPage<User, UserFilter>
+  title="Users"
+  columns={userColumns}
+  data={users}
+  dataCount={totalUsers}
+  enableCreateItem
+  actionProps={{ enableActionCommands: true }}
+  onNeedData={fetchUsers}
+  onDetailPage={(props) => (
+    <DetailPage.Modal
+      {...props}
+      title="User"
+      schema={userSchema}
+      onSave={saveUser}
+      onDelete={deleteUser}
+    >
+      <Field.Input name="name" label="Name" />
+      <Field.Input name="email" label="Email" />
+    </DetailPage.Modal>
+  )}
+/>
+```
+
 ## Main components
 
 - **CRUD pages:** `ListPage`, `DetailPage`, `EditableList`
@@ -61,6 +125,21 @@ import {
 - **Commands:** `ActionCommands`, `DropdownButton`, `MoreButton`
 - **Theming:** `CrudMuiProvider`, `ThemeProvider`, theme options and color exports
 - **Internationalization:** `i18nInstance`, `useTranslation`, and translation hooks
+
+### Masked fields
+
+`Field.MaskedInput` uses IMask patterns, where `0` represents a digit. For
+example, `<Field.MaskedInput name="code" mask="00-00" lazy />` stores the
+masked value in the form by default. `storeValue="unmasked"` stores IMask's
+unmasked value; `storeValue="stripped"` removes all characters except ASCII
+letters, digits, and `+` from the masked value. The schema must validate the
+selected form value, not necessarily the displayed value. Its `onChange`
+receives `(maskedValue, unmaskedValue)` regardless of `storeValue`.
+Unfilled positions are shown on focus by default; `lazy` hides them. `maskRepeat`
+can repeat a single-character mask. Masks and event-based callbacks from the
+previous `react-input-mask` implementation need to be updated to IMask syntax
+and this callback signature. Use `lazy` and `placeholderChar` instead of
+`maskPlaceholder`; `maskInputProps` is no longer supported.
 
 ## Development
 
